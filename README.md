@@ -1,52 +1,80 @@
-# Qada Tracker
+# Qada Tracker · Suivi Qada · متتبع القضاء
 
-A small mobile web app for keeping track of missed (qada) prayers and Ramadan fasts as you make them up. It is built for iPhone and works in any modern browser.
+A private, beautiful app for making up missed (qada) prayers and Ramadan fasts. It is available in **English, French and Arabic**, and Arabic uses a full right-to-left layout.
+
+It is built as an installable web app (PWA) and designed for iPhone first. The plan is to wrap it for the App Store and Google Play.
 
 ## Features
 
 ### Prayers
-- Work out how many prayers you owe from the years and months you missed, counted in solar years (365 days, the cautious choice) or Islamic lunar years (354 days).
-- Choose male or female. For women, the period and postpartum (nifas) days are taken out, because prayers missed during them are not made up.
-- Optional Witr, for the Hanafi school.
-- Separate **+** and **−** buttons for Fajr, Dhuhr, Asr, Maghrib, Isha (and Witr).
-- An "I made up one full day" button, plus undo.
-- A daily goal, your daily average, an estimated finish date and a 28-day history.
+- Work out how many prayers you owe from years and months missed, counted in solar years (365 days, the cautious choice) or Islamic lunar years (354 days).
+- **Women:** period days (once per lunar month, at your usual length) and postpartum (nifas) days are taken out, because those prayers are not made up.
+- Optional Witr (Hanafi).
+- **+ / −** buttons for each prayer, "I made up one full day", and undo.
+- Daily goal, daily average, an estimated finish date and a 28-day history.
 
 ### Fasts
 - Count Ramadans missed completely, at 29 or 30 days each.
-- For women, count the Ramadans with one period or with **two periods** where the period days were never made up.
-- Add other single days missed (illness, travel, pregnancy, nursing).
-- An "I made up a fast today" button, **+ / −** buttons for earlier days, a weekly goal and a 12-week history.
+- **Women:** Ramadans with **one or two periods** whose days were never made up.
+- Other single days missed (illness, travel, pregnancy, nursing).
+- "I made up a fast today", **+ / −** for earlier days, a weekly goal and a 12-week history.
 
-### Both trackers
-- A mihrab arch that fills with gold as you go.
+### App
+- A welcome screen with a language choice. The language is detected automatically from the phone.
+- **Backup and restore** to a JSON file in Files or iCloud Drive, with a reminder after 30 days without a backup.
+- **Works offline** through a service worker, and installs to the Home Screen with its own icon.
+- Shows today's Hijri date (Umm al-Qura).
+- In-app **How we calculate** and **Privacy** pages.
+- A preview of **Pro**, which is coming soon.
 - Light and dark mode.
-- You can change the totals owed later, and each tracker can be started over on its own.
 
-## Using it on iPhone
+## Project structure
 
-1. Host `index.html` anywhere static, such as GitHub Pages (see below).
-2. Open the page in **Safari**.
-3. Tap **Share → Add to Home Screen**.
+```
+index.html            App shell
+styles.css            All styles (RTL-aware, light/dark)
+i18n.js               Translations: en, fr, ar
+app.js                App logic (no dependencies, no build step)
+sw.js                 Offline cache (bump CACHE on each release)
+manifest.webmanifest  PWA manifest
+icons/                App icons (192, 512, maskable, Apple touch)
+```
 
-## Hosting with GitHub Pages
+## Run locally
 
-1. Open the repository on GitHub and go to **Settings → Pages**.
-2. Under **Source**, choose **Deploy from a branch**, then pick `main` and `/ (root)`.
-3. After a minute your app is at `https://<your-username>.github.io/<repo-name>/`.
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000
+```
 
-## Where your data is kept
+## Publish with GitHub Pages
 
-Progress is saved in the browser's `localStorage` on your device. Nothing is sent anywhere. If you clear Safari's website data, your progress is lost, so take note of your numbers now and then. The totals can be typed back in under **Adjust totals owed**.
+1. Go to **Settings → Pages**.
+2. Choose **Deploy from a branch**, then `main` and `/ (root)`.
+3. The app is then at `https://<username>.github.io/<repo>/`.
+4. On iPhone, open the link in Safari and tap **Share → Add to Home Screen**.
 
-When the same page is opened as a Claude artifact, it also syncs privately to your Claude account.
+When you release changes, bump `CACHE` in `sw.js` so phones fetch the new files.
 
-## Tech
+## Adding a language
 
-The whole app is one `index.html` file: plain HTML, CSS and JavaScript with no build step and no dependencies. The only outside request is for the Google Fonts Reem Kufi and Noto Sans.
+Copy the `en` block in `i18n.js`, translate every value, and keep the `{placeholders}`. The `units` entries follow [Intl.PluralRules](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) categories (`zero`, `one`, `two`, `few`, `many`, `other`). If the language is written right to left, add it to the `dir` check in `applyLang()` in `app.js`.
+
+## Privacy
+
+All data stays on the device in `localStorage`. There are no accounts, analytics or ads. The only outside request is for Google Fonts. Period information never leaves the phone.
+
+## Roadmap to commercial release
+
+- [x] Arabic, French and English, with right-to-left layout
+- [x] Backup and restore
+- [x] Offline support and app icon
+- [x] Welcome screen, calculation method and privacy pages
+- [ ] Have the calculation method reviewed by a qualified scholar, and credit them in the app
+- [ ] Wrap with Capacitor for the iOS App Store and Google Play
+- [ ] Pro, as a one-time in-app purchase: family profiles, reminders, widget, iCloud sync, themes
+- [ ] App Store listing: screenshots in three languages, privacy labels ("Data Not Collected")
 
 ## A note on rulings
 
-The calculations follow common positions, but situations differ. Please ask a trusted local scholar about your own case.
-
-May Allah accept your prayers and fasts.
+The calculations follow widely held positions, but situations differ. Please ask a qualified scholar about your own case.
