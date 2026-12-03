@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b3b33">
+<title>Qada Prayer Tracker</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and devotional
+   IDEA a mihrab arch that slowly fills as owed prayers and fasts are returned
+   PICTURE the arch, filled to the percent made up, remaining count inside
+   COLOUR deep emerald band, white ground, tile turquoise, gold for done
+   TYPE Reem Kufi + Noto Sans
+   LAYOUT laptop: arch left, stats right; phone: tabs, arch, then rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1715);--ink:light-dark(#10201c,#e8f1ee);--mute:light-dark(#5a6b66,#9db2ac);--band:light-dark(#0b3b33,#082923);--bandink:#eef7f3;--tile:light-dark(#138a7c,#2fc0ad);--gold:light-dark(#b8891a,#e2b84a);--card:light-dark(#f2f7f5,#13221f);--line:light-dark(#d6e3df,#24403a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Reem Kufi","Noto Sans",sans-serif;letter-spacing:-.01em;line-height:1.1;margin:0}
+.band{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:28px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:clamp(26px,6vw,36px)}
+.ar{font-family:"Reem Kufi",serif;opacity:.75;font-size:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.08);border-radius:14px;padding:4px;margin-top:16px;max-width:420px}
+.tabs button{background:transparent;border:0;color:var(--bandink);font-weight:600;border-radius:10px;min-height:42px}
+.tabs button[aria-selected=true]{background:var(--bandink);color:#0b3b33}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:18px}
+.arch{position:relative;max-width:300px;width:100%;justify-self:center}
+.arch svg{display:block;width:100%;height:auto}
+.archtxt{position:absolute;inset:34% 0 auto;text-align:center}
+.big{font-family:"Reem Kufi",sans-serif;font-size:clamp(40px,11vw,58px);font-weight:700;line-height:1;white-space:nowrap}
+.archtxt small{display:block;font-size:14px;opacity:.85;margin-top:4px}
+.stats{display:grid;gap:12px}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px}
+.stat b{font-family:"Reem Kufi";font-size:26px;display:block;line-height:1.15;white-space:nowrap}
+.stat span{font-size:14px;opacity:.85}
+.meter{height:8px;border-radius:8px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:8px}
+.intro{margin:14px 0 0;max-width:36em;opacity:.9}
+section{padding-block:24px}
+h2{font-size:24px;margin-bottom:12px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 12px 16px}
+.row .nm{font-weight:700;font-size:18px}
+.row .nm em{font-style:normal;font-family:"Reem Kufi";color:var(--mute);font-weight:500;margin-left:6px}
+.row .sub{font-size:14px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:6px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--tile)}
+.row.fin .bar i{background:var(--gold)}
+.btns{display:flex;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;min-width:44px;padding:0 14px}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--tile);outline-offset:2px}
+.plus{background:var(--tile);border-color:var(--tile);color:#fff;font-size:22px;font-weight:700;min-width:56px}
+.minus{font-size:20px;color:var(--mute)}
+.primary{background:var(--tile);border-color:var(--tile);color:#fff;font-weight:700;width:100%;min-height:52px;font-size:17px}
+.ghost{background:transparent}
+.actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}
+.cell{aspect-ratio:1;border-radius:5px;background:var(--line)}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input[type=number]{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{font-weight:400;display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex:1 1 140px;margin:0;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--tile);background:color-mix(in srgb,var(--tile) 10%,transparent)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:16px}
+.sub2{border-left:3px solid var(--tile);padding-left:14px;display:grid;gap:12px}
+.note{font-size:14px;color:var(--mute);margin:0}
+.calc{font-family:"Reem Kufi";font-size:22px}
+.sum{font-size:15px;margin:4px 0 0}
+details{border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.2);width:max-content;max-width:calc(100vw - 32px)}
+.toast button{min-height:34px;background:transparent;color:var(--bg);border-color:currentColor}
+.danger{color:#c0392b}
+footer{font-size:13px;color:var(--mute);padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.arch{max-width:240px}.stats{grid-template-columns:1fr 1fr}.stat b{font-size:22px}.grid{gap:4px}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:y .6s ease,height .6s ease}}
+</style>
+</head>
+<body>
+
+<div class="band"><div class="wrap">
+  <div class="top"><h1>Qada Tracker</h1><span class="ar">قضاء</span></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tab-prayers" data-tab="prayers">Prayers</button><button role="tab" id="tab-fasts" data-tab="fasts">Fasts</button></div>
+  <div id="hero"></div>
+</div></div>
+
+<main class="wrap">
+  <div id="view"></div>
+  <footer><p id="sync">Saving on this device.</p><p>May Allah accept your prayers and fasts.</p></footer>
+</main>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo">Undo</button></div>
+
+<script>
+{
+const P=[["fajr","Fajr","الفجر"],["dhuhr","Dhuhr","الظهر"],["asr","Asr","العصر"],["maghrib","Maghrib","المغرب"],["isha","Isha","العشاء"],["witr","Witr","الوتر"]];
+const LS="qada-v1",TABK="qada-tab",LUNAR_MONTH=29.53;
+let S,ref=null,undoStack=[],saveT=null,toastT=null,tab="prayers";
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString();
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>dkey(new Date());
+const blank=()=>({v:2,gender:null,period:7,prayer:null,fast:null,updated:0});
+function migrate(v){if(!v||typeof v!=="object")return null;if(v.v===2)return v;
+  if(v.v===1)return{v:2,updated:v.updated||0,gender:null,period:7,prayer:{witr:!!v.witr,owed:v.owed,done:v.done,goal:v.goal,days:v.days||{},started:v.started||today()},fast:null};return null}
+const actP=()=>P.filter(p=>p[0]!=="witr"||S.prayer.witr);
+function ptot(){let o=0,d=0;for(const [k] of actP()){o+=S.prayer.owed[k]||0;d+=Math.min(S.prayer.done[k]||0,S.prayer.owed[k]||0)}return{o,d,r:o-d}}
+
+function loadLocal(){try{return migrate(JSON.parse(localStorage.getItem(LS)))}catch(e){return null}}
+function persist(){S.updated=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  if(ref){clearTimeout(saveT);saveT=setTimeout(async()=>{try{await ref.set(JSON.parse(JSON.stringify(S)));$("sync").textContent="Saved to your Claude account, private to you."}catch(e){$("sync").textContent="Saved on this device. Account sync failed, will retry on your next change."}},700)}}
+
+/* ---------- shared pieces ---------- */
+function arch(rem,label,pct,moon){const y=258-pct*252;
+  return `<div class="arch"><svg viewBox="0 0 200 270" aria-hidden="true"><defs><clipPath id="ac"><path d="M22 262V122C22 64 66 34 100 8C134 34 178 64 178 122V262Z"/></clipPath>
+  <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c35a"/><stop offset="1" stop-color="#b8891a"/></linearGradient></defs>
+  <path d="M10 268V118C10 56 58 22 100 -4C142 22 190 56 190 118V268" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/>
+  <g clip-path="url(#ac)"><rect width="200" height="270" fill="rgba(255,255,255,.06)"/><rect class="fill" x="0" y="${y}" width="200" height="${270-y}" fill="url(#wg)" opacity=".9"/></g>
+  <path d="M22 262V122C22 64 66 34 100 8C134 34 178 64 178 122V262Z" fill="none" stroke="#e9c35a" stroke-width="2.5"/>
+  ${moon?'<path d="M106 30a12 12 0 1 0 0 22a9.5 9.5 0 1 1 0-22z" fill="#e9c35a"/>':'<circle cx="100" cy="40" r="4" fill="#e9c35a"/>'}</svg>
+  <div class="archtxt"><div class="big">${fmt(rem)}</div><small>${label}</small><small>${(pct*100).toFixed(pct<.1?1:0)}% returned</small></div></div>`}
+function gridHTML(days,n,goal){let h="",first="";for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d),v=days[k]||0,a=v?Math.min(1,.3+.7*v/goal):0;
+  if(i===n-1)first=d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  h+=`<div class="cell" title="${k}: ${v}" style="${v?`background:color-mix(in srgb,var(--tile) ${Math.round(a*100)}%,var(--line))`:""}${v>=goal?";outline:2px solid var(--gold);outline-offset:-2px":""}"></div>`}
+  return `<div class="grid">${h}</div><div class="legend"><span>${first}</span><span>Today</span></div>`}
+function eta(r,perDay){if(r<=0)return"All done, alhamdulillah";if(!(perDay>0))return"Mark a few to see";const d=r/perDay;return d<60?Math.ceil(d)+" days":d<730?Math.round(d/30.4)+" months":(d/365.25).toFixed(1)+" years"}
+function pruneDays(days){const ks=Object.keys(days).sort();while(ks.length>150)delete days[ks.shift()]}
+function genderHTML(){const f=S.gender==="female";return `<div><label>I am</label><div class="seg">
+  <label><input type="radio" name="gender" value="male" ${S.gender==="male"?"checked":""}> Male</label>
+  <label><input type="radio" name="gender" value="female" ${f?"checked":""}> Female</label></div></div>
+  <div class="sub2" id="femaleBox" ${f?"":"hidden"}><div><label for="period">How many days does your period usually last?</label><input type="number" id="period" min="1" max="15" value="${S.period||7}" inputmode="numeric">
+  <p class="note" style="margin-top:6px">Use your usual number. If your cycle is irregular, ask a scholar about your case.</p></div></div>`}
+function readGender(){const g=document.querySelector("[name=gender]:checked");const female=g&&g.value==="female";const per=Math.max(0,Math.min(15,Math.round(+($("period")?.value)||0)));return{g:g?g.value:null,female,per}}
+function bindGender(calc){document.querySelectorAll("[name=gender]").forEach(r=>r.addEventListener("change",()=>{$("femaleBox").hidden=!readGender().female;calc()}))}
+
+/* ---------- prayers ---------- */
+function prayerSetup(){
+  $("hero").innerHTML='<p class="intro">Count the prayers you owe, then mark each one as you return it. Your arch fills as you go.</p>';
+  $("view").innerHTML=`<section><div class="panel">
+    <h2>How long were prayers missed?</h2>
+    <div class="f2"><div><label for="yrs">Years</label><input type="number" id="yrs" min="0" value="10" inputmode="decimal"></div>
+    <div><label for="mos">Extra months</label><input type="number" id="mos" min="0" max="11" value="0" inputmode="numeric"></div></div>
+    <div><label>Count the years as</label><div class="seg">
+      <label><input type="radio" name="cal" value="365.25" checked> Solar years (365 days), the cautious choice</label>
+      <label><input type="radio" name="cal" value="354.37"> Islamic lunar years (354 days)</label></div></div>
+    ${genderHTML()}
+    <div class="sub2" id="nifasBox" ${S.gender==="female"?"":"hidden"}><div><label for="nifas">Postpartum (nifas) days, if any</label><input type="number" id="nifas" min="0" value="0" inputmode="numeric">
+      <p class="note" style="margin-top:6px">Total days of postpartum bleeding across all births in this period. Leave 0 if none.</p></div></div>
+    <label class="chk"><input type="checkbox" id="witr"> Also make up Witr (Hanafi school)</label>
+    <div><div class="calc" id="calc"></div><p class="sum" id="calcSum"></p><p class="note" id="calc2"></p></div>
+    <div><label for="sgoal">Daily goal</label><input type="number" id="sgoal" min="1" value="10" inputmode="numeric"><p class="note" id="goalnote" style="margin-top:6px"></p></div>
+    <button class="primary" id="start">Start tracking prayers</button>
+    <p class="note">Prayers missed during a period or postpartum bleeding are not made up, so those days are taken out. Many scholars advise making up at least one extra set with each daily prayer. When unsure, estimate on the higher side, and ask a local scholar about your situation.</p>
+  </div></section>`;
+  const calc=()=>{const y=+$("yrs").value||0,m=+$("mos").value||0,c=+document.querySelector("[name=cal]:checked").value;const all=Math.ceil(y*c+m*c/12);
+    const G=readGender();$("nifasBox").hidden=!G.female;const nif=G.female?Math.max(0,Math.round(+$("nifas").value||0)):0;
+    const per=G.female?Math.round(all/LUNAR_MONTH*G.per):0;const days=Math.max(0,all-per-nif);const n=$("witr").checked?6:5;const g=Math.max(1,+$("sgoal").value||1);
+    $("calc").textContent=fmt(days)+" days, "+fmt(days*n)+" prayers";
+    $("calcSum").textContent=G.female?`${fmt(all)} days − ${fmt(per)} period days${nif?" − "+fmt(nif)+" postpartum days":""} = ${fmt(days)} days`:"";
+    $("calc2").textContent=fmt(days)+" of each prayer: "+P.slice(0,n).map(p=>p[1]).join(", ");
+    const yrs=days*n/g/365.25;$("goalnote").textContent="At "+g+" a day you would finish in about "+(yrs<1?Math.max(1,Math.ceil(yrs*12))+" months":yrs.toFixed(1)+" years")+".";return{days,G}};
+  $("view").querySelectorAll("input").forEach(i=>i.addEventListener("input",calc));bindGender(calc);calc();
+  $("start").onclick=()=>{const{days,G}=calc();if(!G.g){toast("Please choose male or female",true);return}if(!days)return;
+    S.gender=G.g;if(G.female)S.period=G.per;const w=$("witr").checked;
+    S.prayer={witr:w,owed:{},done:{},goal:Math.max(1,+$("sgoal").value||10),days:{},started:today()};
+    for(const [k] of P){S.prayer.owed[k]=k==="witr"&&!w?0:days;S.prayer.done[k]=0}persist();render()};
+}
+function prayerView(){const p=S.prayer,t=ptot(),pct=t.o?t.d/t.o:0,td=p.days[today()]||0;
+  const sum=Object.keys(p.days).sort().slice(-14).reduce((a,k)=>a+p.days[k],0);
+  const span=Math.max(1,Math.min(14,Math.round((Date.now()-new Date(p.started+"T00:00").getTime())/864e5)+1));const avg=sum/span;
+  $("hero").innerHTML=`<div class="hero">${arch(t.r,"prayers left",pct)}<div class="stats">
+    <div class="stat"><span>Today</span><b>${td} / ${p.goal}</b><div class="meter"><i style="width:${Math.min(100,td/p.goal*100)}%"></i></div></div>
+    <div class="stat"><span>Returned so far</span><b>${fmt(t.d)}</b><span>of ${fmt(t.o)}</span></div>
+    <div class="stat"><span>Daily average</span><b>${avg.toFixed(1)}</b><span>last ${span} day${span>1?"s":""}</span></div>
+    <div class="stat"><span>Finish at this pace</span><b style="font-size:20px;white-space:normal">${eta(t.r,avg)}</b></div></div></div>`;
+  $("view").innerHTML=`<section><h2>Mark a prayer made up</h2><div class="rows">${actP().map(([k,n,a])=>{const o=p.owed[k]||0,d=Math.min(p.done[k]||0,o),r=o-d;
+    return `<div class="row ${r===0?"fin":""}"><div><div class="nm">${n}<em>${a}</em></div><div class="sub">${r===0?"Complete":fmt(r)+" left · "+fmt(d)+" done"}</div><div class="bar"><i style="width:${o?d/o*100:0}%"></i></div></div>
+    <div class="btns"><button class="minus" data-p="${k}" data-d="-1" aria-label="Remove one ${n}">−</button><button class="plus" data-p="${k}" data-d="1" aria-label="Add one ${n}" ${r===0?"disabled":""}>+</button></div></div>`}).join("")}</div>
+    <div class="actions"><button class="primary" id="fullday">I made up one full day</button><button class="ghost" id="undo" ${undoStack.length?"":"disabled"}>Undo</button></div></section>
+    <section><h2>Last 28 days</h2>${gridHTML(p.days,28,p.goal)}</section>
+    <section><div class="panel">
+      <div><label for="goal">Daily goal (prayers per day)</label><input type="number" id="goal" min="1" max="200" value="${p.goal}" inputmode="numeric"></div>
+      <details><summary>Adjust totals owed</summary><p class="note">Change these if you remember more accurately, or if you already made some up before using this app.</p>
+        <div class="f2" style="margin-top:12px">${actP().map(([k,n])=>`<div><label for="ow-${k}">${n}</label><input type="number" min="0" id="ow-${k}" value="${p.owed[k]}" inputmode="numeric"></div>`).join("")}</div>
+        <button style="margin-top:12px" id="saveOwed">Save totals</button></details>
+      <details><summary class="danger">Start prayers over</summary><p class="note">This clears your prayer progress only. Fasts are kept.</p>
+        <button style="margin-top:10px" class="danger" id="reset">Yes, clear prayers</button></details></div></section>`;
+  $("fullday").onclick=()=>{const m={};for(const [k] of actP())m[k]=1;changeP(m,"One full day marked")};
+  $("undo").onclick=undo;
+  $("goal").onchange=()=>{const g=Math.max(1,Math.round(+$("goal").value||1));if(g!==p.goal){p.goal=g;persist();render()}};
+  $("saveOwed").onclick=()=>{for(const [k] of actP())p.owed[k]=Math.max(0,Math.round(+$("ow-"+k).value||0));persist();render();toast("Totals updated",true)};
+  $("reset").onclick=()=>{S.prayer=null;undoStack=[];persist();render()};
+}
+function snap(){undoStack.push(JSON.stringify(S));if(undoStack.length>30)undoStack.shift()}
+function changeP(map,label){const p=S.prayer,before=JSON.stringify(S);let n=0;
+  for(const k in map){const o=p.owed[k]||0,cur=p.done[k]||0,nv=Math.max(0,Math.min(o,cur+map[k]));n+=nv-cur;p.done[k]=nv}
+  if(!n)return;const t=today();p.days[t]=Math.max(0,(p.days[t]||0)+n);pruneDays(p.days);
+  undoStack.push(before);if(undoStack.length>30)undoStack.shift();persist();render();toast(label)}
+
+/* ---------- fasts ---------- */
+function fastSetup(){
+  $("hero").innerHTML='<p class="intro">Count the Ramadan fasts you owe, then mark each make-up fast as you complete it.</p>';
+  $("view").innerHTML=`<section><div class="panel">
+    <h2>Which fasts were missed?</h2>
+    <div class="f2"><div><label for="fr">Ramadans missed completely</label><input type="number" id="fr" min="0" value="0" inputmode="numeric"></div>
+    <div><label for="fo">Other single days missed</label><input type="number" id="fo" min="0" value="0" inputmode="numeric"></div></div>
+    <div><label>Count each Ramadan as</label><div class="seg"><label><input type="radio" name="dpr" value="30" checked> 30 days, the cautious choice</label><label><input type="radio" name="dpr" value="29"> 29 days</label></div></div>
+    ${genderHTML()}
+    <div class="sub2" id="fBox" ${S.gender==="female"?"":"hidden"}><p class="note">Unlike prayers, fasts missed during a period must be made up. Count the Ramadans you fasted but never made up your period days:</p>
+      <div class="f2"><div><label for="fp">Ramadans with one period</label><input type="number" id="fp" min="0" value="0" inputmode="numeric"></div>
+      <div><label for="fp2">Ramadans with two periods</label><input type="number" id="fp2" min="0" value="0" inputmode="numeric"></div></div>
+      <p class="note">A short cycle can bring two periods in one Ramadan, at the start and the end. Those Ramadans count your period days twice. If a period ran past the end of Ramadan, only the days inside Ramadan count, so lower the total later under Adjust total owed.</p></div>
+    <p class="note">Other single days: illness, travel, pregnancy or nursing, or any day you broke or skipped a Ramadan fast.</p>
+    <div><div class="calc" id="fcalc"></div><p class="sum" id="fsum"></p></div>
+    <div><label for="fgoal">Goal: make-up fasts per week</label><input type="number" id="fgoal" min="1" max="7" value="2" inputmode="numeric"><p class="note" id="fgoalnote" style="margin-top:6px"></p></div>
+    <button class="primary" id="fstart">Start tracking fasts</button>
+    <p class="note">If a fast was broken on purpose without a valid reason, a kaffarah may be owed as well. Ask a local scholar about your situation.</p>
+  </div></section>`;
+  const calc=()=>{const G=readGender();$("fBox").hidden=!G.female;const r=Math.max(0,+$("fr").value||0),o=Math.max(0,+$("fo").value||0),dpr=+document.querySelector("[name=dpr]:checked").value,fp=G.female?Math.max(0,+$("fp").value||0):0,fp2=G.female?Math.max(0,+$("fp2").value||0):0;
+    const a=Math.round(r*dpr),b1=Math.round(fp*Math.min(G.per,dpr)),b2=Math.round(fp2*Math.min(2*G.per,dpr)),b=b1+b2,tot=a+b+Math.round(o),g=Math.max(1,Math.min(7,+$("fgoal").value||1));
+    $("fcalc").textContent=fmt(tot)+" fasts to make up";
+    const parts=[];if(a)parts.push(`${r} × ${dpr} Ramadan days = ${fmt(a)}`);if(b1)parts.push(`${fp} × ${G.per} period days = ${fmt(b1)}`);if(b2)parts.push(`${fp2} × ${Math.min(2*G.per,dpr)} days (two periods) = ${fmt(b2)}`);if(o)parts.push(`${fmt(o)} other days`);$("fsum").textContent=parts.join(" + ");
+    const w=tot/g;$("fgoalnote").textContent=tot?"At "+g+" a week you would finish in about "+(w<9?Math.ceil(w)+" weeks":w<104?Math.round(w/4.35)+" months":(w/52.18).toFixed(1)+" years")+".":"";return{tot,G}};
+  $("view").querySelectorAll("input").forEach(i=>i.addEventListener("input",calc));bindGender(calc);calc();
+  $("fstart").onclick=()=>{const{tot,G}=calc();if(!G.g){toast("Please choose male or female",true);return}if(!tot){toast("Enter at least one missed fast",true);return}
+    S.gender=G.g;if(G.female)S.period=G.per;S.fast={owed:tot,done:0,goal:Math.max(1,Math.min(7,+$("fgoal").value||2)),days:{},started:today()};persist();render()};
+}
+function fastView(){const f=S.fast,d=Math.min(f.done,f.owed),r=f.owed-d,pct=f.owed?d/f.owed:0,td=f.days[today()]||0;
+  const now=new Date();const mk=dkey(now).slice(0,7);const month=Object.keys(f.days).filter(k=>k.startsWith(mk)).reduce((a,k)=>a+f.days[k],0);
+  const last=Object.keys(f.days).filter(k=>f.days[k]>0).sort().pop();
+  $("hero").innerHTML=`<div class="hero">${arch(r,"fasts left",pct,true)}<div class="stats">
+    <div class="stat"><span>Made up</span><b>${fmt(d)}</b><span>of ${fmt(f.owed)}</span></div>
+    <div class="stat"><span>This month</span><b>${month}</b><span>${now.toLocaleDateString(undefined,{month:"long"})}</span></div>
+    <div class="stat"><span>Last fast</span><b style="font-size:20px">${last?new Date(last+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}):"None yet"}</b></div>
+    <div class="stat"><span>Finish at ${f.goal} a week</span><b style="font-size:20px;white-space:normal">${eta(r,f.goal/7)}</b></div></div></div>`;
+  $("view").innerHTML=`<section><h2>Mark a make-up fast</h2>
+    <button class="primary" id="fastToday" ${r===0||td>0?"disabled":""}>${td>0?"Today's fast is marked":"I made up a fast today"}</button>
+    <div class="rows" style="margin-top:12px"><div class="row ${r===0?"fin":""}"><div><div class="nm">Make-up fasts<em>صيام القضاء</em></div><div class="sub">${r===0?"Complete":fmt(r)+" left · "+fmt(d)+" done"}</div><div class="bar"><i style="width:${pct*100}%"></i></div></div>
+    <div class="btns"><button class="minus" data-f="-1" aria-label="Remove one fast">−</button><button class="plus" data-f="1" aria-label="Add one fast" ${r===0?"disabled":""}>+</button></div></div></div>
+    <div class="actions" style="grid-template-columns:1fr"><button class="ghost" id="undo" ${undoStack.length?"":"disabled"}>Undo last change</button></div>
+    <p class="note" style="margin-top:10px">Use + and − to add fasts you made up on earlier days. Monday and Thursday are good days to fast.</p></section>
+    <section><h2>Last 12 weeks</h2>${gridHTML(f.days,84,1)}</section>
+    <section><div class="panel">
+      <div><label for="fgoal2">Goal: make-up fasts per week</label><input type="number" id="fgoal2" min="1" max="7" value="${f.goal}" inputmode="numeric"></div>
+      <details><summary>Adjust total owed</summary><p class="note">Change this if you remember more accurately.</p>
+        <div style="margin-top:12px"><label for="fow">Fasts owed in total</label><input type="number" min="0" id="fow" value="${f.owed}" inputmode="numeric"></div>
+        <button style="margin-top:12px" id="saveFow">Save total</button></details>
+      <details><summary class="danger">Start fasts over</summary><p class="note">This clears your fast progress only. Prayers are kept.</p>
+        <button style="margin-top:10px" class="danger" id="freset">Yes, clear fasts</button></details></div></section>`;
+  $("fastToday").onclick=()=>changeF(1,"Fast marked, may Allah accept it");
+  $("undo").onclick=undo;
+  $("fgoal2").onchange=()=>{const g=Math.max(1,Math.min(7,Math.round(+$("fgoal2").value||1)));if(g!==f.goal){f.goal=g;persist();render()}};
+  $("saveFow").onclick=()=>{f.owed=Math.max(0,Math.round(+$("fow").value||0));persist();render();toast("Total updated",true)};
+  $("freset").onclick=()=>{S.fast=null;undoStack=[];persist();render()};
+}
+function changeF(n,label){const f=S.fast,before=JSON.stringify(S);const nv=Math.max(0,Math.min(f.owed,f.done+n));const dn=nv-f.done;if(!dn)return;
+  f.done=nv;const t=today();f.days[t]=Math.max(0,(f.days[t]||0)+dn);pruneDays(f.days);undoStack.push(before);if(undoStack.length>30)undoStack.shift();persist();render();toast(label)}
+
+/* ---------- app ---------- */
+function undo(){const u=undoStack.pop();if(!u)return;S=JSON.parse(u);persist();render();$("toast").hidden=true}
+function toast(m,noUndo){$("tmsg").textContent=m;$("tundo").hidden=!!noUndo;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,3000)}
+function render(){
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  if(tab==="prayers")S.prayer?prayerView():prayerSetup();else S.fast?fastView():fastSetup();
+}
+function setTab(t){if(t!=="prayers"&&t!=="fasts")return;tab=t;try{localStorage.setItem(TABK,t)}catch(e){}if(location.hash!=="#"+t)history.replaceState(null,"","#"+t);render();window.scrollTo(0,0)}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h!==tab)setTab(h)});
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-p],button[data-f]");if(!b)return;
+  if(b.dataset.p){const d=+b.dataset.d,k=b.dataset.p,nm=P.find(p=>p[0]===k)[1];changeP({[k]:d},d>0?nm+" marked, may Allah accept it":"Removed one "+nm)}
+  else{const d=+b.dataset.f;changeF(d,d>0?"Fast added":"Removed one fast")}});
+$("tundo").onclick=undo;
+
+S=loadLocal()||blank();
+const h=location.hash.slice(1);let saved=null;try{saved=localStorage.getItem(TABK)}catch(e){}
+tab=h==="fasts"||h==="prayers"?h:(saved==="fasts"?"fasts":"prayers");render();
+(async()=>{try{if(!window.claude?.use)return;const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;const id=await u.id();if(!id)return;
+  ref=d.doc("data/users/"+id+"/tracker");
+  const sn=await ref.get();const remote=sn.exists?migrate(JSON.parse(JSON.stringify(sn.data()))):null;
+  if(remote&&(remote.updated||0)>=(S.updated||0)){S=remote;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(!document.activeElement||document.activeElement.tagName!=="INPUT")render()}
+  else if(S.updated){persist()}
+  $("sync").textContent="Saved to your Claude account, private to you.";
+}catch(e){ref=null}})();
+}
+</script>
+</body>
+</html>
